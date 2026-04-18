@@ -1,5 +1,6 @@
 import os
 import subprocess
+from google.genai import types
 
 # This function is not safe at all. Only usning for educational purposes
 def run_python_file(working_directory, file_path, args=None):
@@ -34,3 +35,26 @@ def run_python_file(working_directory, file_path, args=None):
         return "\n".join(output)
     except Exception as e:
         return f"Error: executing Python file: {e}"
+    
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Runs a given python file with given arguments.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The target python file that is executed."
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="List of arguments to be sent to the chosen python file.",
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="One of the list of arguments to be sent to the python file."
+                )
+            )
+        },
+        required=["file_path"]
+    )
+)
