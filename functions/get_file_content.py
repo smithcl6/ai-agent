@@ -20,7 +20,7 @@ def get_file_content(working_directory, file_path):
         return f"Error: {e}"
 
 schema_get_file_content = types.FunctionDeclaration(
-    name="get_files_content",
+    name="get_file_content",
     description="Returns string content of specified file.",
     parameters=types.Schema(
         type=types.Type.OBJECT,
