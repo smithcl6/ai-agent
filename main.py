@@ -1,4 +1,5 @@
 import os
+import sys
 from dotenv import load_dotenv
 from google import genai
 import argparse
@@ -20,6 +21,10 @@ def contact_llm(client, messages, args):
             tools=[available_functions],
         )
     )
+    if response.candidates:
+        for candidate in response.candidates:
+            messages.append(candidate.content)
+
     if response.usage_metadata == None:
         raise RuntimeError("usage_metadata is None")
     if args.verbose:
@@ -43,8 +48,13 @@ def contact_llm(client, messages, args):
             if args.verbose:
                 print(f"-> {result.parts[0].function_response.response}")
             function_responses.append(result.parts[0])
+
+        messages.append(types.Content(role="user", parts=function_responses))
     else:
         print(response.text)
+        return True
+    return False
+        
 
 
 def main():
@@ -56,8 +66,13 @@ def main():
     client = genai.Client(api_key=api_key)
     args = create_arg_parser().parse_args()
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
+    for _ in range(5):
+        llm_finished = contact_llm(client, messages, args)
+        if llm_finished:
+            return 0
+    sys.exit("LLM did not finish.")
 
-    contact_llm(client, messages, args)
+    
 
 
 if __name__ == "__main__":
